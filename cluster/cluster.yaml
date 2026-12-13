@@ -25,28 +25,47 @@ spec:
       #   - --labels=openstack-gateway=enabled
       #   - --labels=openvswitch=enabled
       # files:
-      #   - # Repeats the shared mount on every boot, before k0s starts.
+      #   - # Repeats the shared mount on every boot, before k0s starts
       #     name: shared-mounts
       #     dst: /etc/systemd/system/k0scontroller.service.d/10-shared-mounts.conf
       #     perm: "0644"
       #     data: |
       #       [Service]
       #       ExecStartPre=/bin/mount --make-rshared /
-      #   - # audit policy
-      #     name: audit
-      #     dst: /var/lib/k0s/audit-policy.yaml
-      #     src: ./config/audit-policy.yaml
       #   - # containerd patch
       #     name: containerd
       #     dst: /etc/k0s/containerd.d/systemd.toml
       #     src: ./config/containerd.toml
+      #     perm: "0644"
+      #   - # kube-apiserver cannot create its own log directory under /var/log
+      #     name: audit-log-dir
+      #     dst: /etc/systemd/system/k0scontroller.service.d/20-audit-log-dir.conf
+      #     perm: "0644"
+      #     data: |
+      #       [Service]
+      #       ExecStartPre=/usr/bin/install -d -o kube-apiserver -g kube-apiserver -m 0750 /var/log/kubernetes
+      #   - # audit policy
+      #     name: audit-policy
+      #     dst: /var/lib/k0s/policy.yaml
+      #     src: ./config/policy/kube/policy.yaml
+      #     perm: "0644"
+      #   - name: admission-config
+      #     dst: /etc/k0s/admission/config.yaml
+      #     perm: "0644"
+      #     src: ./config/policy/kube/config.yaml
+      #   - name: admission-protect
+      #     dst: /etc/k0s/admission/policies/protect.yaml
+      #     perm: "0644"
+      #     src: ./config/policy/kube/protect.yaml
       #   - # custom resources definitions
       #     name: crds
       #     dstDir: /var/lib/k0s/manifests/crds
       #     src: ./crds
+      #     perm: "0644"
       #   - # cilium bgp secret
       #     name: bgp-cred
       #     dstDir: /var/lib/k0s/manifests/secrets
+      #     perm: "0644"
       #     data: |
       #       apiVersion: v1
       #       kind: Secret

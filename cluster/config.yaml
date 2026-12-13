@@ -17,7 +17,8 @@ spec:
       # audit-log-maxbackup: "10"
       # audit-log-maxsize: "100"
       # audit-log-path: /var/log/kubernetes/audit.log
-      # audit-policy-files: /var/lib/k0s/audit-policy.yaml
+      # audit-policy-file: /var/lib/k0s/policy.yaml
+      # admission-control-config-file: /etc/k0s/admission/config.yaml
       kubelet-preferred-address-types: InternalIP,Hostname,ExternalIP
   # storage:
   #   etcd:
