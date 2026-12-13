@@ -25,6 +25,13 @@ spec:
       #   - --labels=openstack-gateway=enabled
       #   - --labels=openvswitch=enabled
       # files:
+      #   - # Repeats the shared mount on every boot, before k0s starts.
+      #     name: shared-mounts
+      #     dst: /etc/systemd/system/k0scontroller.service.d/10-shared-mounts.conf
+      #     perm: "0644"
+      #     data: |
+      #       [Service]
+      #       ExecStartPre=/bin/mount --make-rshared /
       #   - # audit policy
       #     name: audit
       #     dst: /var/lib/k0s/audit-policy.yaml
@@ -60,10 +67,7 @@ spec:
       #   apply:
       #     before:
       #       - echo "Preparing $(hostname) control+worker node"
-      #       - sudo mount --make-rshared /
       #     after:
-      #       - echo "$(findmnt -o TARGET,PROPAGATION /)"
-      #       - echo "$(findmnt -o TARGET,PROPAGATION /sys)"
       #       - echo "$(hostname) control+worker node ready"
   k0s:
     version: v1.35.4+k0s.0
