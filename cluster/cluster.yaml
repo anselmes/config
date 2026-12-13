@@ -65,7 +65,7 @@ spec:
       #   - # cilium bgp secret
       #     name: bgp-cred
       #     dstDir: /var/lib/k0s/manifests/secrets
-      #     perm: "0644"
+      #     perm: "0600"
       #     data: |
       #       apiVersion: v1
       #       kind: Secret
