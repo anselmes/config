@@ -23,7 +23,7 @@ Configuration files and templates for development environments and system setup:
 
 - Dotfiles and shell configuration (`.zshrc`, `.bashrc`, `.tmux.conf`, `.ssh/`, `gpg-agent.conf`)
 - Dev container definition (`.devcontainer/`)
-- Network configuration: `netplan/`, `vyos/`, `ufw/`, `wireguard/`
+- Network configuration: `netplan/`, `vyos/`, `ufw/` (application profiles, `before.rules` and `sysctl.conf` for `/etc/ufw/`), `wireguard/`
 - Certificate authority template for `cfssl` (`cert.yaml`)
 - Vault templates (`vault/`) and policies (`policy/`)
 - Homebrew bundle (`Brewfile`) and container runtime config (`containerd.toml`)
