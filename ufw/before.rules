@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: GPL-3.0
+# Copyright (c) 2026 Schubert Anselme <schubert@anselm.es>
+#
+# before.rules
+#
+# Rules that should be run before the ufw command line added rules. Custom
+# rules should be added to one of these chains:
+#   ufw-before-input
+#   ufw-before-output
+#   ufw-before-forward
+#
+# Host-specific: shares the DE10 board's wired link (enp1s0f0) with this host's
+# Wi-Fi uplink (wlp2s0). Install to /etc/ufw/before.rules together with
+# sysctl.conf from this directory (/etc/ufw/sysctl.conf), which enables IPv4
+# forwarding; without it nothing is routed between the two interfaces.
+#
+# The forward rules below run before ufw's user rules, so `ufw route` rules do
+# not restrict traffic from enp1s0f0 to wlp2s0.
+#
+# ufw loads this file without flushing, so a reload can append the mangle and
+# nat rules below to PREROUTING and POSTROUTING again. The copies are harmless
+# (the first one matches) and disappear on reboot. They are not flushed here
+# because that would also remove rules added by other tools.
+
+# Mark packets that enter on the DE10 interface so that only they are NATed.
+# POSTROUTING cannot match the input interface, so the mark carries it.
+*mangle
+:PREROUTING ACCEPT [0:0]
+-A PREROUTING -i enp1s0f0 -j MARK --set-xmark 0x10/0x10
+COMMIT
+
+# NAT: masquerade the marked DE10 traffic leaving through the Wi-Fi uplink.
+*nat
+:POSTROUTING ACCEPT [0:0]
+-A POSTROUTING -o wlp2s0 -m mark --mark 0x10/0x10 -j MASQUERADE
+COMMIT
+
+
+# Don't delete these required lines, otherwise there will be errors
+*filter
+:ufw-before-input - [0:0]
+:ufw-before-output - [0:0]
+:ufw-before-forward - [0:0]
+:ufw-not-local - [0:0]
+# End required lines
+
+# Allow forwarding from the DE10 Ethernet (enp1s0f0) to the Wi-Fi uplink
+# (wlp2s0). Replies come back through the stock RELATED,ESTABLISHED forward
+# rule further down. Other new connections from Wi-Fi to the DE10 stay blocked
+# by ufw's default forward policy. The exception is ICMP echo-request, which the
+# stock forward rules below accept in either direction, so Wi-Fi hosts that can
+# route to the DE10 side can ping it.
+-A ufw-before-forward -m conntrack --ctstate INVALID -j DROP
+-A ufw-before-forward -i enp1s0f0 -o wlp2s0 -j ACCEPT
+
+
+# allow all on loopback
+-A ufw-before-input -i lo -j ACCEPT
+-A ufw-before-output -o lo -j ACCEPT
+
+# quickly process packets for which we already have a connection
+-A ufw-before-input -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A ufw-before-output -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A ufw-before-forward -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+
+# drop INVALID packets (logs these in loglevel medium and higher)
+-A ufw-before-input -m conntrack --ctstate INVALID -j ufw-logging-deny
+-A ufw-before-input -m conntrack --ctstate INVALID -j DROP
+
+# ok icmp codes for INPUT
+-A ufw-before-input -p icmp --icmp-type destination-unreachable -j ACCEPT
+-A ufw-before-input -p icmp --icmp-type time-exceeded -j ACCEPT
+-A ufw-before-input -p icmp --icmp-type parameter-problem -j ACCEPT
+-A ufw-before-input -p icmp --icmp-type echo-request -j ACCEPT
+
+# ok icmp code for FORWARD
+-A ufw-before-forward -p icmp --icmp-type destination-unreachable -j ACCEPT
+-A ufw-before-forward -p icmp --icmp-type time-exceeded -j ACCEPT
+-A ufw-before-forward -p icmp --icmp-type parameter-problem -j ACCEPT
+-A ufw-before-forward -p icmp --icmp-type echo-request -j ACCEPT
+
+# allow dhcp client to work
+-A ufw-before-input -p udp --sport 67 --dport 68 -j ACCEPT
+
+#
+# ufw-not-local
+#
+-A ufw-before-input -j ufw-not-local
+
+# if LOCAL, RETURN
+-A ufw-not-local -m addrtype --dst-type LOCAL -j RETURN
+
+# if MULTICAST, RETURN
+-A ufw-not-local -m addrtype --dst-type MULTICAST -j RETURN
+
+# if BROADCAST, RETURN
+-A ufw-not-local -m addrtype --dst-type BROADCAST -j RETURN
+
+# all other non-local packets are dropped
+-A ufw-not-local -m limit --limit 3/min --limit-burst 10 -j ufw-logging-deny
+-A ufw-not-local -j DROP
+
+# allow MULTICAST mDNS for service discovery
+-A ufw-before-input -p udp -d 224.0.0.251 --dport 5353 -j ACCEPT
+
+# allow MULTICAST UPnP for service discovery
+-A ufw-before-input -p udp -d 239.255.255.250 --dport 1900 -j ACCEPT
+
+# don't delete the 'COMMIT' line or these rules won't be processed
+COMMIT
