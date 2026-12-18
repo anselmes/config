@@ -27,7 +27,7 @@
       "type": "tag_name_pattern",
       "parameters": {
         "operator": "starts_with",
-        "pattern": "v*",
+        "pattern": "v",
         "negate": false,
         "name": ""
       }
