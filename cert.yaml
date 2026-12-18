@@ -92,7 +92,6 @@ intermediate:
       ST: ON # State/Province: Ontario (matching root CA)
       O: OpenStack Helm # Organization: OpenStack Helm project (matching root CA)
       OU: Certificate Authority # Organizational Unit: Certificate Authority division
-
 # Additional certificate profiles can be added here for specific use cases:
 #
 # profiles:
