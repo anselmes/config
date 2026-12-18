@@ -46,8 +46,10 @@ COMMIT
 
 # Allow forwarding from the DE10 Ethernet (enp1s0f0) to the Wi-Fi uplink
 # (wlp2s0). Replies come back through the stock RELATED,ESTABLISHED forward
-# rule further down; new connections from Wi-Fi to the DE10 stay blocked by
-# ufw's default forward policy.
+# rule further down. Other new connections from Wi-Fi to the DE10 stay blocked
+# by ufw's default forward policy. The exception is ICMP echo-request, which the
+# stock forward rules below accept in either direction, so Wi-Fi hosts that can
+# route to the DE10 side can ping it.
 -A ufw-before-forward -m conntrack --ctstate INVALID -j DROP
 -A ufw-before-forward -i enp1s0f0 -o wlp2s0 -j ACCEPT
 
