@@ -9,7 +9,7 @@ repos:
   # Official Pre-commit Hooks
   # Standard collection of pre-commit hooks for common file operations
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.4.0 # Version of the official hooks
+    rev: v5.0.0 # Version of the official hooks
     hooks:
       - id: end-of-file-fixer # Ensures files end with a newline
       - id: trailing-whitespace # Removes trailing whitespace from lines
@@ -20,7 +20,10 @@ repos:
   - repo: local
     hooks:
       - id: actions-lock-verify
-        entry: gh actions-lock --verify-local
+        entry: >-
+          bash -c 'gh extension list | grep -q actions-lock ||
+          { echo "the gh actions-lock extension is not installed" >&2; exit 1; };
+          gh actions-lock --verify-local'
         files: ^\.github/workflows/
         language: system
         name: Verify GitHub Actions lockfile

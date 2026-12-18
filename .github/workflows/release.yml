@@ -1,0 +1,79 @@
+# Action refs in this workflow are pinned through .github/workflows/actions.lock.
+
+name: Release
+
+on:
+  release:
+    types:
+      - published
+  push:
+    # cicd.yml's bot job (anselmes/cicd's bot.yml) publishes as a draft (see the
+    # "Publish the GitHub Release" step below), and a draft never fires
+    # release: published on its own -- so this is the trigger that actually
+    # starts the pipeline for bot-created releases.
+    tags:
+      - v*
+
+permissions:
+  contents: read
+
+# The tag push and release: published can both fire for one release; run them
+# one at a time so they never race to publish the same draft.
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443
+            github.com:443
+            uploads.github.com:443
+      - name: Wait for the GitHub Release to exist
+        # The push-tag trigger (see the `on:` comment above) can race the
+        # bot's tag-triggered release creation in cicd.yml.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG_NAME: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          set -euo pipefail
+          err=""
+          for _ in $(seq 1 30); do
+            if err=$(gh release view "$TAG_NAME" --repo "$REPO" 2>&1 >/dev/null); then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Release $TAG_NAME not available after 5m: $err" >&2
+          exit 1
+      - name: Publish the GitHub Release
+        # cicd.yml's bot job (anselmes/cicd's bot.yml releaser) publishes as a
+        # draft (immutability locks a release the instant it's published,
+        # before assets can be attached). This repository ships no release
+        # assets, so the draft is flipped to published as soon as it exists.
+        # Add any asset-building steps before this one.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG_NAME: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          set -euo pipefail
+          is_draft=$(gh release view "$TAG_NAME" --repo "$REPO" --json isDraft --jq .isDraft)
+          if [[ "$is_draft" == "true" ]]; then
+            gh release edit "$TAG_NAME" --draft=false --repo "$REPO"
+          fi
+          is_draft=$(gh release view "$TAG_NAME" --repo "$REPO" --json isDraft --jq .isDraft)
+          if [[ "$is_draft" != "false" ]]; then
+            echo "::error::Release $TAG_NAME is still a draft after publishing" >&2
+            exit 1
+          fi

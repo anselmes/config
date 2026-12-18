@@ -7,7 +7,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1'
         - 'super-linter/super-linter@2da136927bd4a73596db63044b504547c62cb854'
-    '.github/workflows/releasy.yml':
+    '.github/workflows/release.yml':
         - 'step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1'
 dependencies:
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':

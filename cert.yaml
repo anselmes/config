@@ -70,9 +70,9 @@ ca:
   # Distinguished Name components for the root CA certificate
   names:
     - C: CA # Country: Canada
-      L: Toronto # Locality: Toronto (matching root CA)
-      ST: ON # State/Province: Ontario (matching root CA)
-      O: OpenStack Helm # Organization: OpenStack Helm project (matching root CA)
+      L: Toronto # Locality: Toronto
+      ST: ON # State/Province: Ontario
+      O: OpenStack Helm # Organization: OpenStack Helm project
       OU: Certificate Authority # Organizational Unit: Certificate Authority division
 
 # Intermediate Certificate Authority configuration

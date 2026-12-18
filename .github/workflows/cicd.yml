@@ -1,4 +1,4 @@
-name: Continuos Integration
+name: Continuous Integration
 
 on:
   - push
@@ -17,6 +17,7 @@ jobs:
     permissions:
       checks: write
       contents: read
+      statuses: write
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
@@ -45,11 +46,16 @@ jobs:
           # commit) leaves commitlint an empty range, which it rejects. Only ever set this to
           # false or leave it empty: super-linter refuses a mix of VALIDATE_*=true and =false.
           VALIDATE_GIT_COMMITLINT: ${{ github.event_name == 'push' && github.event.commits[0] == null && 'false' || '' }}
+          # trivy runs as its own job below, and the in-container scan cannot reach
+          # mirror.gcr.io for its vulnerability DB under the egress block.
+          VALIDATE_TRIVY: false
+          # vault/*.hcl are Vault policy templates (JSON with {{...}}), not HCL.
+          FILTER_REGEX_EXCLUDE: (^|/)vault/
 
   # dependabot auto-approve/merge and tag-triggered draft-release creation are
   # provided by anselmes/cicd's bot.yml. releaser publishes as a draft — a
   # published release becomes immutable immediately — and release.yml flips it
-  # to published. This package attaches no assets, so it does so as soon as
+  # to published. This repository attaches no assets, so it does so as soon as
   # the draft exists.
   bot:
     uses: anselmes/cicd/.github/workflows/bot.yml@d543980b235b5c5e40d5b13aaa64b532f4208446 # v0.3.8

@@ -1,0 +1,9 @@
+---
+ignored:
+  # Dev container image: apt packages track the base image, so pinning them
+  # would break the build whenever the distribution updates a package.
+  - DL3008
+  # The dev container user is the base image's "ubuntu" account.
+  - DL3066
+  # The RUN heredoc declares #!/bin/bash and uses arrays.
+  - SC3054
