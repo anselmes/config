@@ -405,15 +405,15 @@ cython_debug/
 .pypirc
 
 # Note: DEVCONTAINER
+.bashrc
 .config/
 .dotnet/
+.gitconfig
 .gnupg/
 .npm/
 .oh-my-zsh/
 .ssh/
 .vscode-server/
-.bashrc
-.gitconfig
 .zcompdump*
 .zsh_history
 .zshrc
@@ -425,5 +425,5 @@ cython_debug/
 !rootfs/**
 !ssh/**
 !sudoers.d/
-!systemd/**
+!wireguard/systemd/**
 !ufw/**
