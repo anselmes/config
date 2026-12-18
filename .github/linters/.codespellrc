@@ -1,0 +1,4 @@
+[codespell]
+# produser: example username in a commented ssh host; mke/techer: product and
+# VS Code extension identifiers in the Brewfile.
+ignore-words-list = produser,mke,techer
